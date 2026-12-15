@@ -3,279 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>D2C Profit Calculator – COD & GST</title>
-<meta name="description" content="Profit calculator for Indian D2C / COD ecommerce: confirmation %, delivery %, RTO, GST, CPP and scaling signal.">
+<title>D2C Unit Economics & Scaling Calculator</title>
+<meta name="description" content="GST-aware Indian D2C unit economics, COD/RTO, contribution margin, break-even CPP and scaling scenarios.">
 <style>
-:root{
-  --bg:#f5f6f8;--card:#fff;--ink:#14171f;--mute:#6a7283;--line:#e3e6ec;
-  --brand:#4f46e5;--good:#0f9d58;--warn:#e8a200;--bad:#d93025;--goodbg:#e6f6ec;--badbg:#fdeceb;--warnbg:#fff6dd;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
-  --bg:#0e1116;--card:#171b22;--ink:#eef0f4;--mute:#9099ab;--line:#2a303b;--brand:#8b85ff;
-  --good:#3ddc84;--warn:#ffc83d;--bad:#ff6b60;--goodbg:#10301e;--badbg:#3a1714;--warnbg:#3a2f0e}}
-:root[data-theme=dark]{--bg:#0e1116;--card:#171b22;--ink:#eef0f4;--mute:#9099ab;--line:#2a303b;--brand:#8b85ff;
-  --good:#3ddc84;--warn:#ffc83d;--bad:#ff6b60;--goodbg:#10301e;--badbg:#3a1714;--warnbg:#3a2f0e}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
-h1{font-size:22px;margin:0}
-.sub{color:var(--mute);font-size:13px;margin-top:2px}
-button{font:inherit;cursor:pointer}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px}
-.btn:hover{border-color:var(--brand)}
-.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
-.f{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
-.f:last-child{border-bottom:0}
-.f label{font-size:14px}.f small{display:block;color:var(--mute);font-size:11.5px}
-.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
-.inp:focus-within{border-color:var(--brand)}
-.inp span{padding:0 8px;color:var(--mute);font-size:13px}
-.inp input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 8px 7px 0;text-align:right;outline:0;min-width:0}
-.inp span+input{padding-left:0}
-.inp input::-webkit-outer-spin-button,.inp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.inp input[type=number]{-moz-appearance:textfield;appearance:textfield}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kpi{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
-.kpi .l{font-size:12px;color:var(--mute)}
-.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-.kpi .s{font-size:12px;color:var(--mute);margin-top:2px}
-.kpi.good{background:var(--goodbg)}.kpi.good .v{color:var(--good)}
-.kpi.bad{background:var(--badbg)}.kpi.bad .v{color:var(--bad)}
-.kpi.warn{background:var(--warnbg)}.kpi.warn .v{color:var(--warn)}
-.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px}
-.chip.good{background:var(--goodbg);color:var(--good)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.warn{background:var(--warnbg);color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-td,th{padding:6px 8px;text-align:right;font-size:13.5px;border-bottom:1px solid var(--line)}
-td:first-child,th:first-child{text-align:left}
-tr.tot td{font-weight:700;border-top:2px solid var(--line)}
-td.n{color:var(--mute);font-size:12px;text-align:left}
-.pos{color:var(--good)}.neg{color:var(--bad)}
-.scroll{overflow-x:auto}
-.sens td,.sens th{text-align:center;font-size:12.5px;padding:6px 6px}
-.sens td.base{outline:2px solid var(--brand);outline-offset:-2px}
-.toggle{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding-top:10px}
-.toggle input{margin-top:3px}
-.note{font-size:12px;color:var(--mute);margin-top:8px}
-footer{color:var(--mute);font-size:12px;text-align:center;margin-top:8px}
+:root{--bg:#f5f6f8;--card:#fff;--ink:#171923;--muted:#687080;--line:#e3e6ec;--brand:#4f46e5;--good:#12834b;--warn:#a96c00;--bad:#c8332a;--goodbg:#e8f6ed;--warnbg:#fff5dc;--badbg:#ffeded}
+:root[data-theme=dark]{--bg:#101319;--card:#191f29;--ink:#f1f3f7;--muted:#a0a8b6;--line:#303846;--brand:#a29cff;--good:#55d68b;--warn:#ffd166;--bad:#ff8178;--goodbg:#153322;--warnbg:#3a2e12;--badbg:#3b1c1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.wrap{max-width:1240px;margin:auto;padding:22px 16px 50px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}h1{font-size:24px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:3px}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px}.btn.primary{background:var(--brand);border-color:var(--brand);color:white}.layout{display:grid;grid-template-columns:minmax(320px, .95fr) minmax(420px,1.25fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:15px;min-width:0}.card h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}.card h3{font-size:14px;margin:15px 0 7px}.field{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}.field:last-child{border:0}.field label{font-size:13px;font-weight:550}.field small{display:block;color:var(--muted);font-size:11px;font-weight:400}.input{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}.input span{padding:0 8px;color:var(--muted);font-size:12px}.input input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;text-align:right;padding:8px}.input:focus-within{border-color:var(--brand)}input[type=number]{appearance:textfield}.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}.kpi .label{color:var(--muted);font-size:11px}.kpi .value{font-size:24px;font-weight:750;letter-spacing:-.03em;overflow-wrap:anywhere}.kpi .hint{font-size:11px;color:var(--muted)}.good{background:var(--goodbg);color:var(--good)}.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}.plain{background:var(--card)}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px 6px;border-bottom:1px solid var(--line);font-size:12px;text-align:right}td:first-child,th:first-child{text-align:left}td.note{color:var(--muted);text-align:left;font-size:11px}.total td{font-weight:750;border-top:2px solid var(--line)}.scroll{overflow-x:auto}.pill{display:inline-block;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:700}.note{font-size:11px;color:var(--muted);margin-top:9px}.callout{padding:10px 12px;border-radius:9px;background:var(--bg);font-size:12px;color:var(--muted);margin-top:10px}.scenario{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.scenario .kpi .value{font-size:18px}.scenario label{font-size:11px;color:var(--muted)}.sensitivity td,.sensitivity th{text-align:center;padding:6px 4px;font-size:11px}.sensitivity td.current{outline:2px solid var(--brand);outline-offset:-2px}.footer{font-size:11px;color:var(--muted);text-align:center;margin-top:12px}.section-tag{color:var(--brand);font-weight:700;font-size:11px;margin:12px 0 4px}.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:7px 0}.check input{accent-color:var(--brand)}@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:15px 10px 35px}header{align-items:flex-start}h1{font-size:20px}.hero{grid-template-columns:1fr 1fr}.kpi .value{font-size:20px}.field{grid-template-columns:minmax(0,1fr) 112px}.scenario{grid-template-columns:1fr}.actions{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div>
-    <h1>D2C Profit Calculator</h1>
-    <div class="sub">COD-first · GST-aware · built for Indian ecommerce · all amounts in ₹</div>
-  </div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" id="reset">Reset</button>
-    <button class="btn" id="theme">Theme</button>
-  </div>
-</header>
-
-<div class="grid">
-  <div>
-    <div class="card"><h2>Product &amp; pricing</h2><div id="g1"></div></div>
-    <div class="card"><h2>Funnel</h2><div id="g2"></div></div>
-    <div class="card"><h2>Costs (incl. GST)</h2><div id="g3"></div>
-    </div>
-  </div>
-
-  <div>
-    <div class="card">
-      <h2>Result</h2>
-      <div class="hero">
-        <div class="kpi" id="k-profit"><div class="l">Net profit</div><div class="v" id="v-profit">–</div><div class="s" id="s-profit"></div></div>
-        <div class="kpi" id="k-signal"><div class="l">Scaling signal</div><div class="v" id="v-signal" style="font-size:19px">–</div><div class="s" id="s-signal"></div></div>
-        <div class="kpi"><div class="l">Profit / delivered order</div><div class="v" id="v-ppd">–</div></div>
-        <div class="kpi"><div class="l">Breakeven CPP (incl GST)</div><div class="v" id="v-be">–</div><div class="s" id="s-be"></div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Key metrics</h2>
-      <table id="metrics"></table>
-    </div>
-
-    <div class="card">
-      <h2>Orders &amp; P&amp;L (incl GST)</h2>
-      <table id="pl"></table>
-    </div>
-
-    <div class="card">
-      <h2>GST</h2>
-      <table id="gst"></table>
-    </div>
-  </div>
+<header><div><h1>D2C Unit Economics & Scaling Calculator</h1><div class="sub">India · GST-aware · COD / prepaid · RTO · delivered-order profitability · INR</div></div><div class="actions"><button class="btn" id="reset">Reset</button><button class="btn" id="theme">Theme</button></div></header>
+<div class="layout">
+<div>
+<section class="card"><h2>1 · Product & revenue</h2><div id="product"></div></section>
+<section class="card"><h2>2 · Order funnel & payment mix</h2><div id="funnel"></div><div class="callout">Rates are applied sequentially: placed → confirmed → dispatched → delivered → retained. COD and prepaid RTO are calculated separately.</div></section>
+<section class="card"><h2>3 · Variable costs (enter amounts inclusive of GST)</h2><div id="costs"></div><div class="check"><input id="itc" type="checkbox"><label for="itc">Assume input GST credit is fully eligible on the listed cost inputs</label></div><div class="note">This is a modelling switch, not a GST eligibility conclusion. Verify invoice, business use, blocked credits and applicable tax rates with your CA.</div></section>
+<section class="card"><h2>4 · Advertising & fixed overhead</h2><div id="marketing"></div></section>
+<section class="card"><h2>5 · Scaling assumptions</h2><div id="scaling"></div><div class="note">Scenario assumptions are sensitivity tests, not forecasts. Replace them with your own historical budget-to-CPP and delivery data.</div></section>
 </div>
-
-<div class="card">
-  <h2>Sensitivity · net profit by CPP (rows) and delivery % (columns)</h2>
-  <div class="scroll"><table class="sens" id="sens"></table></div>
-  <div class="note">Outlined cell = your current inputs. Green = profit, red = loss. Use it to see how much RTO or ad cost you can absorb.</div>
+<div>
+<section class="card"><h2>Profitability dashboard</h2><div class="hero">
+<div class="kpi plain" id="k-profit"><div class="label">Operating profit (ex GST)</div><div class="value" id="profit">—</div><div class="hint" id="profitHint"></div></div>
+<div class="kpi plain" id="k-signal"><div class="label">Scaling signal</div><div class="value" id="signal" style="font-size:17px">—</div><div class="hint" id="signalHint"></div></div>
+<div class="kpi plain"><div class="label">Contribution / retained order</div><div class="value" id="perOrder">—</div><div class="hint">After ads, before fixed overhead</div></div>
+<div class="kpi plain"><div class="label">Break-even CPP / placed order</div><div class="value" id="beCpp">—</div><div class="hint" id="beHint"></div></div>
+<div class="kpi plain"><div class="label">Target CPP / placed order</div><div class="value" id="targetCpp">—</div><div class="hint">After target profit reserve</div></div>
+<div class="kpi plain"><div class="label">Cost per retained delivery</div><div class="value" id="cpd">—</div><div class="hint">Ad spend ÷ retained orders</div></div>
+</div></section>
+<section class="card"><h2>Key operating metrics</h2><table id="metrics"></table></section>
+<section class="card"><h2>Order funnel & P&amp;L</h2><table id="pl"></table></section>
+<section class="card"><h2>GST estimate</h2><table id="gst"></table><div class="note">GST output and input credit are estimates based on the entered blended rates and the selected ITC assumption. Not a GST return or tax opinion.</div></section>
+<section class="card"><h2>Budget scaling simulator</h2><div class="scenario" id="scenarios"></div><div class="note">CPP uplift is applied to the base CPP; order volume is estimated as ad budget ÷ scenario CPP. Funnel rates and unit economics are held constant unless changed above.</div></section>
+<section class="card"><h2>Sensitivity · operating profit by CPP & delivery rate</h2><div class="scroll"><table class="sensitivity" id="sensitivity"></table></div><div class="note">Delivery sensitivity changes the delivered share of dispatched shipments. The current-input cell is outlined.</div></section>
 </div>
-
-<footer>Logic: Revenue &amp; costs converted to ex-GST; ads on total orders; product on delivered; shipping &amp; packaging on confirmed; RTO courier on RTO. Estimates only.</footer>
 </div>
-
+<div class="footer">Planning tool only. Use reconciled Shopify, courier, payment gateway, Meta billing and accounting data for decisions.</div>
+</div>
 <script>
-const DEFAULTS={price:'',orders:'',confirm:'',delivery:'',cost:'',ship:'',rto:'',pack:'',cpp:'',gst:'',cod:'',other:''};
-const EXAMPLE={price:925,orders:1500,confirm:90,delivery:70,cost:212,ship:110,rto:154,pack:15,cpp:254,gst:18,cod:0,other:0};
+const DEFAULTS={price:1199,sellGst:18,orders:500,confirm:90,dispatch:98,codShare:65,codRto:28,preRto:5,customerReturn:3,cost:300,costGst:18,forward:75,forwardGst:18,rto:90,rtoGst:18,returnShip:90,returnGst:18,pack:18,packGst:18,codFee:35,pgPct:2,pgGst:18,other:8,adSpend:125000,adGst:18,fixed:25000,targetProfit:100,baseUplift:8,highUplift:20,lowUplift:0,budgetLow:100000,budgetBase:150000,budgetHigh:200000};
 const FIELDS=[
- ['g1','price','Selling price','Customer-paid price incl GST','₹'],
- ['g1','cost','Cost per unit','Landed product cost incl GST','₹'],
- ['g1','gst','GST rate','Applied to everything','%'],
- ['g2','orders','Total orders / leads','Orders punched (ads run on this)',''],
- ['g2','confirm','Confirmed %','Of total orders','%'],
- ['g2','delivery','Delivery %','Of confirmed orders','%'],
- ['g2','cpp','CPP (ad cost per order)','Applied on total orders','₹'],
- ['g3','ship','Courier – forward','Per confirmed shipment','₹'],
- ['g3','rto','Courier – return (RTO)','Per RTO shipment','₹'],
- ['g3','pack','Packaging','Per confirmed shipment','₹'],
- ['g3','cod','COD / payment fee (optional)','Per delivered order','₹'],
- ['g3','other','Other cost per order (optional)','Per total order, e.g. confirmation call','₹'],
+['product','price','Selling price per item','Customer price including output GST','₹'],['product','sellGst','Output GST rate','Rate applicable to the product','%'],
+['funnel','orders','Orders placed','Shopify orders in the selected period',''],['funnel','confirm','Confirmation rate','Confirmed ÷ placed','%'],['funnel','dispatch','Dispatch rate','Dispatched ÷ confirmed','%'],['funnel','codShare','COD share','COD ÷ dispatched','%'],['funnel','codRto','COD RTO rate','COD RTO ÷ COD dispatched','%'],['funnel','preRto','Prepaid RTO rate','Prepaid RTO ÷ prepaid dispatched','%'],['funnel','customerReturn','Customer return / refund rate','Returns ÷ delivered (not RTO)','%'],
+['costs','cost','Product landed cost','Per retained unit, inclusive of GST','₹'],['costs','costGst','Product input GST rate','Actual invoice GST rate','%'],['costs','forward','Forward shipping','Per dispatched shipment, incl. GST','₹'],['costs','forwardGst','Forward shipping GST rate','Actual invoice GST rate','%'],['costs','rto','RTO reverse shipping','Per RTO shipment, incl. GST','₹'],['costs','rtoGst','RTO shipping GST rate','Actual invoice GST rate','%'],['costs','returnShip','Customer return shipping','Per customer-return shipment, incl. GST','₹'],['costs','returnGst','Customer return shipping GST','Actual invoice GST rate','%'],['costs','pack','Packaging & handling','Per dispatched shipment, incl. GST','₹'],['costs','packGst','Packaging GST rate','Actual invoice GST rate','%'],['costs','codFee','COD collection fee','Per successfully delivered COD order','₹'],['costs','pgPct','Payment gateway fee','% of successfully delivered prepaid order value, incl. GST','%'],['costs','pgGst','Payment gateway GST rate','Actual gateway invoice GST rate','%'],['costs','other','Other variable fulfilment cost','Per placed order; e.g. confirmation calls','₹'],
+['marketing','adSpend','Total ad spend','Actual media spend for this order cohort / period','₹'],['marketing','adGst','GST on ad invoice','Enter actual invoice GST rate; set ITC switch accordingly','%'],['marketing','fixed','Fixed operating expenses','Period allocation: salaries, apps, rent, etc.','₹'],
+['scaling','targetProfit','Target profit reserve','Desired contribution profit per retained order, before fixed costs','₹'],['scaling','budgetLow','Conservative ad budget','Scenario budget for same period','₹'],['scaling','budgetBase','Base ad budget','Scenario budget for same period','₹'],['scaling','budgetHigh','Aggressive ad budget','Scenario budget for same period','₹'],['scaling','lowUplift','Conservative CPP increase','Change versus current CPP','%'],['scaling','baseUplift','Base CPP increase','Change versus current CPP','%'],['scaling','highUplift','Aggressive CPP increase','Change versus current CPP','%']
 ];
-const KEY='d2c-profit-calc-v2';
-let S={...DEFAULTS};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-
-const $=id=>document.getElementById(id);
-const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
-const inr2=n=>(n<0?'-':'')+'₹'+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pct=n=>(isFinite(n)?(n*100).toFixed(1):'0.0')+'%';
-const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
-
-function calc(s,over={}){
-  const p={...s,...over};
-  const g=num(p.gst)/100, N=num(p.orders), cf=num(p.confirm)/100, dl=num(p.delivery)/100;
-  const ex=x=>num(x)/(1+g);
-  const conf=N*cf, del=conf*dl, rto=conf-del;
-  const adsInc=num(p.cpp)*N;
-  const rev=del*ex(p.price), prod=del*ex(p.cost), fwd=conf*ex(p.ship), rtoC=rto*ex(p.rto),
-        pack=conf*ex(p.pack), cod=del*ex(p.cod), oth=N*ex(p.other), ads=adsInc/(1+g);
-  const costs=prod+fwd+rtoC+pack+cod+oth+ads;
-  const outG=rev*g, inG=costs*g, netG=outG-inG;
-  const gross=rev-costs;
-  const collectedLeft=rev*(1+g)-costs*(1+g)-(outG-inG);
-  const net=gross;
-  const preAds=rev-(prod+fwd+rtoC+pack+cod+oth);
-  const beCPP=N>0?preAds/N*(1+g):0;
-  return {conf,del,rto,adsInc,rev,prod,fwd,rtoC,pack,cod,oth,ads,costs,outG,inG,netG,gross,net,collectedLeft,beCPP,N,g};
-}
-
-function build(){
-  const mk={};
-  FIELDS.forEach(([grp,k,l,s,u])=>{
-    const d=document.createElement('div');d.className='f';
-    d.innerHTML=`<div><label for="i-${k}">${l}</label><small>${s}</small></div>
-      <div class="inp">${u==='₹'?'<span>₹</span>':''}<input id="i-${k}" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. ${EXAMPLE[k]}" value="${S[k]}">${u==='%'?'<span>%</span>':''}</div>`;
-    $(grp).appendChild(d);
-  });
-  FIELDS.forEach(([,k])=>$('i-'+k).addEventListener('input',e=>{S[k]=e.target.value;render()}));
-}
-
-const row=(a,b,n='',cls='')=>`<tr class="${cls}"><td>${a}</td><td>${b}</td><td class="n">${n}</td></tr>`;
-
-function render(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(!num(S.price)||!num(S.orders)){
-    $('k-profit').className='kpi';$('k-signal').className='kpi';
-    ['v-profit','v-ppd','v-be'].forEach(i=>{$(i).textContent='–';$(i).className='v'});
-    $('v-signal').textContent='Enter your numbers';
-    ['s-profit','s-signal','s-be'].forEach(i=>$(i).textContent='');
-    const hint='<tr><td class="n">Fill in price and total orders to see results.</td></tr>';
-    ['metrics','pl','gst','sens'].forEach(i=>$(i).innerHTML=hint);
-    return;
-  }
-  const r=calc(S);
-  const cpp=num(S.cpp);
-  const profitCls=r.net>0?'good':'bad';
-  $('k-profit').className='kpi '+profitCls;
-  $('v-profit').textContent=inr(r.net);
-  $('s-profit').textContent=(r.rev>0?pct(r.net/r.rev)+' of ex-GST revenue':'')+(r.N?` · ${inr(r.net/r.N)} per order`:'');
-  // signal
-  let sig,cls;
-  if(r.beCPP<=0){sig='STOP – no margin';cls='bad'}
-  else if(cpp<r.beCPP*0.8){sig='STRONG SCALE';cls='good'}
-  else if(cpp<r.beCPP){sig='SAFE SCALE';cls='warn'}
-  else{sig='STOP SCALING';cls='bad'}
-  $('k-signal').className='kpi '+cls;
-  $('v-signal').textContent=sig;
-  $('s-signal').textContent=r.beCPP>0?`CPP is ${pct(cpp/r.beCPP)} of breakeven (strong < 80%)`:'Pre-ad margin is negative';
-  $('v-ppd').textContent=r.del?inr2(r.net/r.del):'–';
-  $('v-ppd').className='v '+(r.net>0?'pos':'neg');
-  $('v-be').textContent=inr(r.beCPP);
-  $('s-be').textContent=r.beCPP>0?`headroom ${inr(r.beCPP-cpp)} per order`:'';
-
-  // metrics
-  const roas=r.adsInc>0?(r.del*num(S.price))/r.adsInc:0;
-  const cpDel=r.del?r.adsInc/r.del:0;
-  const be=beDelivery();
-  $('metrics').innerHTML=
-    row('Gross margin per unit (ex GST)',inr2((num(S.price)-num(S.cost))/(1+r.g)),'Price − product cost')+
-    row('Ad cost per delivered order',inr2(cpDel),'Total ads ÷ delivered')+
-    row('ROAS (delivered revenue ÷ ads)',roas.toFixed(2)+'x','Incl GST both sides')+
-    row('Delivery rate',pct(r.conf?r.del/r.conf:0),'Delivered ÷ confirmed')+
-    row('RTO rate',pct(r.conf?r.rto/r.conf:0),'RTO ÷ confirmed')+
-    row('Delivered share of all orders',pct(r.N?r.del/r.N:0),'Delivered ÷ total orders')+
-    row('Breakeven delivery %',be,'At current CPP & costs');
-
-  const G=1+r.g, inc=x=>inr(x*G);
-  $('pl').innerHTML=
-    row('Total orders',r.N.toLocaleString('en-IN'))+
-    row('Confirmed',Math.round(r.conf).toLocaleString('en-IN'),pct(num(S.confirm)/100))+
-    row('Delivered',Math.round(r.del).toLocaleString('en-IN'),pct(num(S.delivery)/100)+' of confirmed')+
-    row('RTO',Math.round(r.rto).toLocaleString('en-IN'))+
-    row('Revenue (incl GST)',inc(r.rev),'delivered × price')+
-    row('− Product cost',inc(r.prod))+
-    row('− Forward shipping',inc(r.fwd))+
-    row('− RTO shipping',inc(r.rtoC))+
-    row('− Packaging',inc(r.pack))+
-    (r.cod?row('− COD / payment fee',inc(r.cod)):'')+
-    (r.oth?row('− Other per-order cost',inc(r.oth)):'')+
-    row('− Ad spend',inr(r.adsInc))+
-    row('Profit incl GST',inr((r.rev-r.costs)*G),'','tot')+
-    row('− Net GST payable',inr(r.netG),'Output GST − input credit')+
-    row('Net profit',`<span class="${r.net>0?'pos':'neg'}">${inr(r.collectedLeft)}</span>`,'After paying GST','tot');
-
-  $('gst').innerHTML=
-    row('Output GST (on revenue)',inr(r.outG))+
-    row('Input GST credit (on costs)',inr(r.inG))+
-    row('Net GST to pay govt.',inr(r.netG),'Output − input','tot')+
-    row('Net profit',`<span class="${r.net>0?'pos':'neg'}">${inr(r.net)}</span>`,'Same as P&L','tot');
-
-  renderSens(r);
-}
-
-function beDelivery(){
-  const f=d=>calc(S,{delivery:d*100}).gross;
-  const a=f(0),b=f(1);
-  if(a>=0&&b>=0)return 'Always profitable';
-  if(a<0&&b<0)return '>100% (not reachable)';
-  const d=a/(a-b);
-  return pct(d);
-}
-
-function renderSens(r){
-  const cpp=num(S.cpp), del=num(S.delivery);
-  const cpps=[-60,-40,-20,0,20,40,60].map(o=>Math.max(0,Math.round(cpp+o)));
-  const dels=[-20,-15,-10,-5,0,5,10].map(o=>Math.min(100,Math.max(0,del+o)));
-  let h='<tr><th>CPP ↓ / Delivery →</th>'+dels.map(d=>`<th>${d}%</th>`).join('')+'</tr>';
-  cpps.forEach(c=>{
-    h+=`<tr><th>₹${c}</th>`+dels.map(d=>{
-      const v=calc(S,{cpp:c,delivery:d}).net;
-      const base=(c===Math.round(cpp)&&d===del)?' base':'';
-      return `<td class="${v>0?'pos':'neg'}${base}" style="background:${v>0?'var(--goodbg)':'var(--badbg)'}">${inr(v)}</td>`}).join('')+'</tr>';
-  });
-  $('sens').innerHTML=h;
-}
-
-$('reset').onclick=()=>{S={...DEFAULTS};FIELDS.forEach(([,k])=>$('i-'+k).value=S[k]);render()};
-$('theme').onclick=()=>{const r=document.documentElement;const dark=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';r.dataset.theme=dark?'light':'dark'};
+let S={...DEFAULTS};const $=id=>document.getElementById(id);const fmt=n=>'₹'+(Math.abs(n)||0).toLocaleString('en-IN',{maximumFractionDigits:0});const fmt2=n=>'₹'+(Math.abs(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});const signed=n=>(n<0?'-':'')+fmt(n);const pc=n=>(n*100).toFixed(1)+'%';const n=k=>Math.max(0,Number(S[k])||0);
+function build(){for(const [group,key,label,help,unit] of FIELDS){let el=document.createElement('div');el.className='field';el.innerHTML=`<div><label for="i-${key}">${label}</label><small>${help}</small></div><div class="input">${unit==='₹'?'<span>₹</span>':''}<input id="i-${key}" type="number" min="0" step="any" value="${S[key]}">${unit==='%'?'<span>%</span>':''}</div>`;$(group).appendChild(el);$('i-'+key).addEventListener('input',e=>{S[key]=e.target.value;render()})}}
+function costEx(amount,rate){let gross=n(amount),gst=n(rate)/100;return $('itc').checked?gross/(1+gst):gross}
+function calc(over={}){let old=S;S={...S,...over};let N=n('orders'),conf=N*n('confirm')/100,disp=conf*n('dispatch')/100,codDisp=disp*n('codShare')/100,preDisp=disp-codDisp,codRto=codDisp*n('codRto')/100,preRto=preDisp*n('preRto')/100,rto=codRto+preRto,del=disp-rto,returns=del*n('customerReturn')/100,retained=del-returns,preDelivered=preDisp-preRto,preRetained=preDelivered*(1-n('customerReturn')/100),codDelivered=codDisp-codRto,codRetained=codDelivered*(1-n('customerReturn')/100);
+let revenue=retained*costEx(n('price'),n('sellGst')),product=retained*costEx(n('cost'),n('costGst')),forward=disp*costEx(n('forward'),n('forwardGst')),rtoCost=rto*costEx(n('rto'),n('rtoGst')),returnCost=returns*costEx(n('returnShip'),n('returnGst')),pack=disp*costEx(n('pack'),n('packGst')),codCost=codDelivered*n('codFee'),pgGross=preRetained*n('price')*n('pgPct')/100,pg=costEx(pgGross,n('pgGst')),other=N*n('other'),adGross=n('adSpend'),adEx=costEx(adGross,n('adGst')),variable=product+forward+rtoCost+returnCost+pack+codCost+pg+other,contributionBeforeAds=revenue-variable,contribution=contributionBeforeAds-adEx,fixed=n('fixed'),operating=contribution-fixed;
+let inputGST=0;if($('itc').checked){inputGST+=(product*(n('costGst')/100));inputGST+=(forward*(n('forwardGst')/100));inputGST+=(rtoCost*(n('rtoGst')/100));inputGST+=(returnCost*(n('returnGst')/100));inputGST+=(pack*(n('packGst')/100));inputGST+=(pg*(n('pgGst')/100));inputGST+=(adEx*(n('adGst')/100));}
+let outputGST=revenue*n('sellGst')/100,netGST=outputGST-inputGST,beCpp=N>0?contributionBeforeAds/N*(1+n('adGst')/100):0,targetCpp=Math.max(0,(contributionBeforeAds-retained*n('targetProfit'))/Math.max(N,1)*(1+n('adGst')/100));
+S=old;return{N,conf,disp,codDisp,preDisp,codRto,preRto,rto,del,returns,retained,preRetained,codRetained,revenue,product,forward,rtoCost,returnCost,pack,codCost,pg,other,adGross,adEx,variable,contributionBeforeAds,contribution,fixed,operating,inputGST,outputGST,netGST,beCpp,targetCpp,cpp:N?adGross/N:0,cpd:retained?adGross/retained:0};}
+function row(a,b,c='',cls=''){return `<tr class="${cls}"><td>${a}</td><td>${b}</td><td class="note">${c}</td></tr>`}
+function render(){let r=calc(),profit=r.operating,cls=profit>0?'good':'bad';$('k-profit').className='kpi '+cls;$('profit').textContent=signed(profit);$('profitHint').textContent=`${pc(r.revenue?profit/r.revenue:0)} of ex-GST retained revenue`;let signal,sc;if(r.contributionBeforeAds<=0||r.beCpp<=0){signal='Negative pre-ad margin';sc='bad'}else if(r.cpp<r.targetCpp){signal='Within target CPP';sc='good'}else if(r.cpp<r.beCpp){signal='Profitable, below target';sc='warn'}else{signal='Above break-even CPP';sc='bad'}$('k-signal').className='kpi '+sc;$('signal').textContent=signal;$('signalHint').textContent=`Actual CPP ${fmt(r.cpp)} · break-even ${fmt(r.beCpp)}`;$('perOrder').textContent=fmt2(r.retained?r.contribution/r.retained:0);$('beCpp').textContent=fmt(r.beCpp);$('beHint').textContent='Per placed Shopify order';$('targetCpp').textContent=fmt(r.targetCpp);$('cpd').textContent=fmt(r.cpd);
+$('metrics').innerHTML=row('Placed-order confirmation rate',pc(r.N?r.conf/r.N:0))+row('Dispatch rate (confirmed → dispatched)',pc(r.conf?r.disp/r.conf:0))+row('COD share of dispatched',pc(r.disp?r.codDisp/r.disp:0))+row('COD RTO rate',pc(r.codDisp?r.codRto/r.codDisp:0))+row('Prepaid RTO rate',pc(r.preDisp?r.preRto/r.preDisp:0))+row('Overall RTO rate',pc(r.disp?r.rto/r.disp:0))+row('Customer return rate',pc(r.del?r.returns/r.del:0))+row('Retained delivery rate',pc(r.N?r.retained/r.N:0))+row('Ad cost per retained order',fmt2(r.cpd))+row('Break-even ROAS (retained gross sales basis)',r.adEx&&r.revenue?(r.revenue/r.adEx).toFixed(2)+'x':'—','Revenue ex-GST ÷ ads ex-GST');
+$('pl').innerHTML=row('Orders placed',r.N.toLocaleString('en-IN'))+row('Confirmed / dispatched',`${r.conf.toFixed(1)} / ${r.disp.toFixed(1)}`)+row('COD / prepaid dispatched',`${r.codDisp.toFixed(1)} / ${r.preDisp.toFixed(1)}`)+row('RTO shipments',r.rto.toFixed(1))+row('Delivered before customer returns',r.del.toFixed(1))+row('Customer returns / refunds',r.returns.toFixed(1))+row('Retained delivered orders',r.retained.toFixed(1))+row('Retained revenue (ex GST)',fmt(r.revenue))+row('− Product cost',fmt(r.product))+row('− Forward shipping',fmt(r.forward))+row('− RTO reverse shipping',fmt(r.rtoCost))+row('− Customer return shipping',fmt(r.returnCost))+row('− Packaging & handling',fmt(r.pack))+row('− COD collection fees',fmt(r.codCost))+row('− Payment gateway fees',fmt(r.pg))+row('− Other variable costs',fmt(r.other))+row('Contribution before ads',fmt(r.contributionBeforeAds))+row('− Advertising (ex GST)',fmt(r.adEx))+row('Contribution after ads',fmt(r.contribution))+row('− Fixed operating expenses',fmt(r.fixed))+row('Operating profit (ex GST)',signed(r.operating),'','total');
+$('gst').innerHTML=row('Output GST on retained sales (estimate)',fmt(r.outputGST))+row('Eligible input GST credit (assumption-based)',fmt(r.inputGST))+row('Estimated net GST payable',fmt(r.netGST),'Negative = potential credit, subject to eligibility');
+renderScenarios(r);renderSensitivity(r);}
+function renderScenarios(base){let cases=[['Conservative','budgetLow','lowUplift'],['Base','budgetBase','baseUplift'],['Aggressive','budgetHigh','highUplift']];$('scenarios').innerHTML=cases.map(([label,budget,uplift])=>{let b=n(budget),cpp=base.cpp*(1+n(uplift)/100),orders=cpp>0?b/cpp:0;let scenario=calc({orders:orders,adSpend:b});return `<div class="kpi ${scenario.operating>=0?'good':'bad'}"><label>${label} · ${n(uplift)}% CPP change</label><div class="value">${signed(scenario.operating)}</div><div class="hint">${orders.toFixed(1)} placed orders · ${scenario.retained.toFixed(1)} retained · ${fmt(b)} spend</div></div>`}).join('')}
+function renderSensitivity(base){let currentCpp=base.cpp,delivery=n('codRto');let deltas=[-10,-5,0,5,10].map(x=>Math.max(0,Math.min(100,n('dispatch')-x)));let cpps=[.7,.85,1,1.15,1.3].map(x=>Math.max(0,currentCpp*x));let h='<tr><th>CPP ↓ / dispatch →</th>'+deltas.map(x=>`<th>${x}%</th>`).join('')+'</tr>';cpps.forEach(c=>{h+=`<tr><th>${fmt(c)}</th>`+deltas.map(d=>{let adj={dispatch:d,adSpend:c*base.N};let z=calc(adj),current=Math.abs(c-currentCpp)<.01&&Math.abs(d-n('dispatch'))<.01;return `<td class="${current?'current':''} ${z.operating>=0?'good':'bad'}">${signed(z.operating)}</td>`}).join('')+'</tr>'});$('sensitivity').innerHTML=h}
+$('reset').onclick=()=>{S={...DEFAULTS};FIELDS.forEach(([,k])=>$('i-'+k).value=S[k]);$('itc').checked=false;render()};$('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'};$('itc').addEventListener('change',render);
 build();render();
 </script>
-</body>
-</html>
+</body></html>
